@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Ocurrencias del Servicio de Serenazgo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        fieldset {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        legend {
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 0 0.5rem;
+            color: #111827;
+        }
+        label {
+            font-weight: 500;
+            color: #374151;
+        }
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            border-radius: 0.375rem;
+            border: 1px solid #d1d5db;
+            padding: 0.5rem 0.75rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        input:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+        #placa_container select, #placa_container input {
+             margin-top: 0; /* Ensures alignment with other fields */
+        }
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .grid-form-col-span-full {
+             grid-column: 1 / -1;
+        }
+        .grid-form-col-span-2 {
+            grid-column: span 1 / span 1;
+        }
+        @media (min-width: 1024px) {
+            .grid-form-col-span-2 {
+                grid-column: span 2 / span 2;
+            }
+        }
+        .spinner {
+            display: inline-block;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Formulario de Ocurrencias del Servicio de Serenazgo</h1>
+                <p class="text-gray-500 mt-2">Basado en la R.M. N° 0427-2024-IN</p>
+            </div>
+
+            <form id="ocurrenciaForm">
+
+                <!-- 1. GENERALIDADES -->
+                <fieldset>
+                    <legend>1. Generalidades</legend>
+                    <div class="grid-form mt-4">
+                        <div>
+                            <label for="nro_ocurrencia">N° de Ocurrencia</label>
+                            <input type="text" id="nro_ocurrencia" name="nro_ocurrencia" readonly class="bg-gray-100 font-bold">
+                        </div>
+                        <div>
+                            <label for="fecha">Fecha</label>
+                            <input type="date" id="fecha" name="fecha">
+                        </div>
+                        <div>
+                            <label for="dia_semana">Día de la Semana</label>
+                            <input type="text" id="dia_semana" name="dia_semana" readonly class="bg-gray-100">
+                        </div>
+                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="hora_alerta">Hora Alerta</label>
+                                <input type="time" id="hora_alerta" name="hora_alerta">
+                            </div>
+                            <div>
+                                <label for="hora_llegada">Hora Llegada</label>
+                                <input type="time" id="hora_llegada" name="hora_llegada">
+                            </div>
+                            <div>
+                                <label for="hora_repliegue">Hora Repliegue</label>
+                                <input type="time" id="hora_repliegue" name="hora_repliegue">
+                            </div>
+                        </div>
+                        <div>
+                            <label>Turno</label>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center"><input type="radio" name="turno" value="mañana" class="mr-2">Mañana</label>
+                                <label class="flex items-center"><input type="radio" name="turno" value="tarde" class="mr-2">Tarde</label>
+                                <label class="flex items-center"><input type="radio" name="turno" value="noche" class="mr-2">Noche</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="dni_sereno">DNI (Sereno) <span id="dni_status" class="inline-block align-middle"></span></label>
+                            <input type="number" id="dni_sereno" name="dni_sereno" maxlength="8">
+                        </div>
+                        <div class="grid-form-col-span-2">
+                            <label for="nombre_sereno">Apellidos y Nombres (Sereno)</label>
+                            <input type="text" id="nombre_sereno" name="nombre_sereno">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 grid-form-col-span-2">
+                            <div>
+                                <label for="ubigeo_dpto">Departamento</label>
+                                <input type="text" id="ubigeo_dpto" name="ubigeo_dpto">
+                            </div>
+                            <div>
+                                <label for="ubigeo_prov">Provincia</label>
+                                <input type="text" id="ubigeo_prov" name="ubigeo_prov">
+                            </div>
+                            <div>
+                                <label for="ubigeo_dist">Distrito</label>
+                                <input type="text" id="ubigeo_dist" name="ubigeo_dist">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="origen">Origen</label>
+                            <select id="origen" name="origen">
+                                <option value="">Seleccione...</option>
+                                <option value="camaras">Visualización Cámaras Video Vigilancia</option>
+                                <option value="operativos">Operativos</option>
+                                <option value="telefono">Requerimiento Telefónico</option>
+                                <option value="patrullaje">Patrullaje</option>
+                                <option value="redes">Redes Sociales</option>
+                                <option value="boton_panico">Botón de Pánico</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Modalidad Patrullaje</label>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center"><input type="radio" name="modalidad_patrullaje" value="integrado" class="mr-2">Integrado</label>
+                                <label class="flex items-center"><input type="radio" name="modalidad_patrullaje" value="municipal" class="mr-2" checked>Municipal</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="tipo_patrullaje">Tipo de Patrullaje</label>
+                            <select id="tipo_patrullaje" name="tipo_patrullaje">
+                                <option value="">Seleccione...</option>
+                                <option value="motorizado">Motorizado</option>
+                                <option value="a_pie">A pie</option>
+                                <option value="bicicleta">Bicicleta</option>
+                                <option value="aereo">Aéreo</option>
+                                <option value="canino">Canino</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 grid-form-col-span-2">
+                            <div>
+                                <label for="pnp_ape">Apellidos (PNP)</label>
+                                <input type="text" id="pnp_ape" name="pnp_ape" disabled>
+                            </div>
+                             <div>
+                                <label for="pnp_nom">Nombres (PNP)</label>
+                                <input type="text" id="pnp_nom" name="pnp_nom" disabled>
+                            </div>
+                            <div>
+                                <label for="pnp_grado">Grado (PNP)</label>
+                                <input type="text" id="pnp_grado" name="pnp_grado" disabled>
+                            </div>
+                        </div>
+                        <div>
+                             <label for="comisaria">Comisaría</label>
+                             <select id="comisaria" name="comisaria">
+                                <option value="">Seleccione...</option>
+                                <option value="villa">Villa</option>
+                                <option value="mateo">Mateo</option>
+                                <option value="centro">Centro</option>
+                                <option value="san_genaro">San Genaro</option>
+                             </select>
+                        </div>
+                        <div>
+                            <label for="tipo_veh">Tipo de Vehículo</label>
+                            <select id="tipo_veh" name="tipo_veh">
+                                <option value="">Seleccione...</option>
+                                <option value="auto">Auto</option>
+                                <option value="camioneta">Camioneta Doble Cabina</option>
+                                <option value="moto">Moto Lineal</option>
+                                <option value="cuatrimoto">Cuatrimoto</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div id="placa_container">
+                            <label for="placa_veh">Placa Vehículo</label>
+                            <input type="text" id="placa_veh" name="placa_veh">
+                        </div>
+                        <div class="grid-form-col-span-2">
+                            <label for="cod_ocu">Código de la Ocurrencia (CÓD. OCU)</label>
+                            <select id="cod_ocu" name="cod_ocu">
+                                <option value="">Seleccione un código...</option>
+                                <!-- Opciones generadas por JS -->
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- 2. DATOS DEL AUTOR / AGRESOR / CONDUCTOR -->
+                <fieldset>
+                    <legend>2. Datos del Autor / Agresor / Conductor(es)</legend>
+                    <div class="mt-4">
+                        <label>Identidad</label>
+                        <div class="flex items-center space-x-4 mt-2">
+                            <label class="flex items-center"><input type="radio" name="identidad_autor" value="si" class="mr-2">Sí Identificado</label>
+                            <label class="flex items-center"><input type="radio" name="identidad_autor" value="no" class="mr-2">No Identificado</label>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Nota: Si no se identifica, registre el género. En accidentes con conductor ausente, escriba "Consulta SUNARP".</p>
+                    </div>
+                    <div class="space-y-4 mt-4">
+                        <!-- Autor 1 -->
+                        <div class="grid-form border p-3 rounded-md">
+                            <span class="font-bold text-gray-600 col-span-full">Involucrado 1</span>
+                            <div class="grid-form-col-span-2"><input type="text" name="autor_1_nombre" placeholder="Apellidos y Nombres"></div>
+                            <div><input type="number" name="autor_1_edad" placeholder="Edad"></div>
+                            <div><input type="text" name="autor_1_placa" placeholder="Placa"></div>
+                        </div>
+                         <!-- Autor 2 -->
+                        <div class="grid-form border p-3 rounded-md">
+                            <span class="font-bold text-gray-600 col-span-full">Involucrado 2</span>
+                            <div class="grid-form-col-span-2"><input type="text" name="autor_2_nombre" placeholder="Apellidos y Nombres"></div>
+                            <div><input type="number" name="autor_2_edad" placeholder="Edad"></div>
+                            <div><input type="text" name="autor_2_placa" placeholder="Placa"></div>
+                        </div>
+                         <!-- Autor 3 -->
+                        <div class="grid-form border p-3 rounded-md">
+                            <span class="font-bold text-gray-600 col-span-full">Involucrado 3</span>
+                            <div class="grid-form-col-span-2"><input type="text" name="autor_3_nombre" placeholder="Apellidos y Nombres"></div>
+                            <div><input type="number" name="autor_3_edad" placeholder="Edad"></div>
+                            <div><input type="text" name="autor_3_placa" placeholder="Placa"></div>
+                        </div>
+                    </div>
+                    <div class="grid-form mt-4 border-t pt-4">
+                        <div><label>Cant. Total</label><input type="number" name="autor_cant_total"></div>
+                        <div><label>Cant. Masc.</label><input type="number" name="autor_cant_masc"></div>
+                        <div><label>Cant. Fem.</label><input type="number" name="autor_cant_fem"></div>
+                        <div><label>Cant. Mayores</label><input type="number" name="autor_cant_may"></div>
+                        <div><label>Cant. Menores</label><input type="number" name="autor_cant_men"></div>
+                    </div>
+                </fieldset>
+
+                <!-- 3. DATOS DE LA VÍCTIMA / BENEFICIARIO -->
+                <fieldset>
+                    <legend>3. Datos de la Víctima / Beneficiario</legend>
+                    <p class="text-sm text-gray-500 mt-2">Nota: Si las víctimas son el vecindario, escribir "COMUNIDAD".</p>
+                    <div class="space-y-4 mt-4">
+                         <!-- Victima 1 -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border p-3 rounded-md items-center">
+                            <span class="font-bold text-gray-600">Víctima 1</span>
+                            <div class="md:col-span-2"><input type="text" name="victima_1_nombre" placeholder="Apellidos y Nombres o características"></div>
+                            <div><input type="number" name="victima_1_edad" placeholder="Edad"></div>
+                        </div>
+                        <!-- Victima 2 -->
+                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border p-3 rounded-md items-center">
+                            <span class="font-bold text-gray-600">Víctima 2</span>
+                            <div class="md:col-span-2"><input type="text" name="victima_2_nombre" placeholder="Apellidos y Nombres o características"></div>
+                            <div><input type="number" name="victima_2_edad" placeholder="Edad"></div>
+                        </div>
+                        <!-- Victima 3 -->
+                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border p-3 rounded-md items-center">
+                            <span class="font-bold text-gray-600">Víctima 3</span>
+                            <div class="md:col-span-2"><input type="text" name="victima_3_nombre" placeholder="Apellidos y Nombres o características"></div>
+                            <div><input type="number" name="victima_3_edad" placeholder="Edad"></div>
+                        </div>
+                    </div>
+                     <div class="grid-form mt-4 border-t pt-4">
+                        <div><label>Cant. Total</label><input type="number" name="victima_cant_total"></div>
+                        <div><label>Cant. Masc.</label><input type="number" name="victima_cant_masc"></div>
+                        <div><label>Cant. Fem.</label><input type="number" name="victima_cant_fem"></div>
+                        <div><label>Cant. Mayores</label><input type="number" name="victima_cant_may"></div>
+                        <div><label>Cant. Menores</label><input type="number" name="victima_cant_men"></div>
+                    </div>
+                </fieldset>
+
+                <!-- 4. DATOS DE LA OCURRENCIA -->
+                <fieldset>
+                    <legend>4. Datos de la Ocurrencia</legend>
+                    <div class="grid-form mt-4">
+                        <div>
+                            <label for="relacion_victima_victimario">Relación Víctima - Victimario</label>
+                            <select id="relacion_victima_victimario" name="relacion_victima_victimario">
+                                <option value="">Seleccione...</option>
+                                <option>Esposa o ex esposa</option>
+                                <option>Pareja o ex pareja</option>
+                                <option>Padre</option>
+                                <option>Madre</option>
+                                <option>Familiar</option>
+                                <option>Conocido</option>
+                                <option>Desconocido</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Resultado</label>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center"><input type="radio" name="resultado" value="consumado" class="mr-2">Hecho consumado</label>
+                                <label class="flex items-center"><input type="radio" name="resultado" value="frustrado" class="mr-2">Hecho frustrado</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="lugar_ocu">Lugar de Ocurrencia</label>
+                            <select id="lugar_ocu" name="lugar_ocu">
+                                <option value="">Seleccione...</option>
+                                <option>Vía pública</option>
+                                <option>Inmueble particular</option>
+                                <option>Centro comercial</option>
+                                <option>Depósito</option>
+                                <option>Dependencia estatal</option>
+                                <option>Fábrica</option>
+                                <option>Entidad financiera</option>
+                                <option>Otros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="medio_utilizado">Medio Utilizado</label>
+                            <select id="medio_utilizado" name="medio_utilizado">
+                                <option value="">Seleccione...</option>
+                                <option value="arma_fuego">Arma de fuego</option>
+                                <option value="arma_blanca">Arma blanca</option>
+                                <option value="agresion">Agresión</option>
+                                <option value="amenaza">Amenaza</option>
+                                <option value="fuerza">Fuerza</option>
+                                <option value="engano">Engaño</option>
+                                <option value="habilidad">Habilidad</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div class="grid-form-col-span-2">
+                            <label>Consecuencias (seleccione una o más)</label>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="materiales" class="mr-2">Materiales</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="personales" class="mr-2">Personales</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="psicologico" class="mr-2">Psicológico</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="muerte" class="mr-2">Muerte</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="desorden" class="mr-2">Desorden</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="ocupacion_indebida" class="mr-2">Ocupación indebida</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="paz_orden" class="mr-2">Paz y orden</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="acciones_disuasivas" class="mr-2">Acciones disuasivas</label>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <!-- 5. DIRECCIÓN Y GEORREFERENCIACIÓN -->
+                <fieldset>
+                    <legend>5. Dirección y Georreferenciación</legend>
+                     <div class="grid-form mt-4">
+                        <div>
+                            <label for="tipo_via">Tipo de Vía</label>
+                            <select id="tipo_via" name="tipo_via">
+                                <option value="">Seleccione...</option>
+                                <option>Avenida</option>
+                                <option>Calle</option>
+                                <option>Jirón</option>
+                                <option>Pasaje</option>
+                                <option>Sin dato</option>
+                            </select>
+                        </div>
+                        <div class="grid-form-col-span-2">
+                             <label for="direccion">Dirección</label>
+                             <input type="text" id="direccion" name="direccion">
+                        </div>
+                        <div class="grid-form-col-span-2">
+                             <label for="referencia">Referencia</label>
+                             <input type="text" id="referencia" name="referencia">
+                        </div>
+                        <div>
+                             <label for="manzana">Manzana</label>
+                             <input type="text" id="manzana" name="manzana">
+                        </div>
+                         <div>
+                             <label for="lote">Lote</label>
+                             <input type="text" id="lote" name="lote">
+                        </div>
+                        <div>
+                            <label for="tipo_zona">Tipo de Zona</label>
+                            <select id="tipo_zona" name="tipo_zona">
+                                <option value="">Seleccione...</option>
+                                <option>Asoc. Vivienda</option>
+                                <option>Barrio</option>
+                                <option>Conj. Hab.</option>
+                                <option>Coop. Viv.</option>
+                                <option>P. Joven</option>
+                                <option>UPIS</option>
+                                <option>Urbanización</option>
+                                <option value="sin_dato">Sin dato</option>
+                            </select>
+                        </div>
+                        <div>
+                             <label for="nombre_zona">Nombre de la Zona</label>
+                             <input type="text" id="nombre_zona" name="nombre_zona">
+                        </div>
+                         <div>
+                             <label for="sector_patrullaje">Sector de Patrullaje</label>
+                             <select id="sector_patrullaje" name="sector_patrullaje">
+                                <option value="">Seleccione...</option>
+                                <option value="sector_1">Sector 1</option>
+                                <option value="sector_2">Sector 2</option>
+                                <option value="sector_3">Sector 3</option>
+                                <option value="sector_4">Sector 4</option>
+                                <option value="sector_5">Sector 5</option>
+                             </select>
+                        </div>
+                         <div>
+                             <label for="latitud">Latitud</label>
+                             <input type="text" id="latitud" name="latitud">
+                        </div>
+                         <div>
+                             <label for="longitud">Longitud</label>
+                             <input type="text" id="longitud" name="longitud">
+                        </div>
+                        <div class="grid-form-col-span-full">
+                             <button type="button" id="getLocationBtn" class="w-full flex items-center justify-center bg-gray-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" /></svg>
+                                Obtener Ubicación Actual
+                            </button>
+                        </div>
+                     </div>
+                </fieldset>
+
+                <!-- 6. DATOS IMPORTANTES -->
+                <fieldset>
+                    <legend>6. Sección Datos Importantes</legend>
+                    <div class="mt-4">
+                         <label for="datos_importantes">Descripción (máximo 140 caracteres)</label>
+                         <textarea id="datos_importantes" name="datos_importantes" rows="4" maxlength="140"></textarea>
+                    </div>
+                </fieldset>
+                
+                <div class="mt-8 flex justify-end">
+                    <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        Guardar Ocurrencia
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- GENERAR N° DE OCURRENCIA CORRELATIVO ---
+        function generarCorrelativo() {
+            const nroOcurrenciaInput = document.getElementById('nro_ocurrencia');
+            const anioActual = new Date().getFullYear();
+            const storageKey = `ultimoCorrelativo_${anioActual}`;
+            let ultimoNumero = parseInt(localStorage.getItem(storageKey) || 0);
+            let nuevoNumero = ultimoNumero + 1;
+            const numeroFormateado = String(nuevoNumero).padStart(5, '0');
+            const correlativoCompleto = `${anioActual}-${numeroFormateado}`;
+            nroOcurrenciaInput.value = correlativoCompleto;
+        }
+        generarCorrelativo();
+        
+        // --- ESTABLECER FECHA ACTUAL ---
+        function setTodayDate() {
+            const fechaInput = document.getElementById('fecha');
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const formattedDate = `${year}-${month}-${day}`;
+            fechaInput.value = formattedDate;
+            fechaInput.dispatchEvent(new Event('change'));
+        }
+        setTodayDate();
+
+        // --- GUARDAR CORRELATIVO AL ENVIAR FORMULARIO ---
+        const form = document.getElementById('ocurrenciaForm');
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            const nroOcurrenciaInput = document.getElementById('nro_ocurrencia');
+            const anioActual = new Date().getFullYear();
+            const storageKey = `ultimoCorrelativo_${anioActual}`;
+            const numeroActual = parseInt(nroOcurrenciaInput.value.split('-')[1]);
+            localStorage.setItem(storageKey, numeroActual);
+            alert(`Ocurrencia N° ${nroOcurrenciaInput.value} guardada (simulación).\nEl próximo formulario iniciará con el N° ${anioActual}-${String(numeroActual + 1).padStart(5, '0')}.`);
+            location.reload(); 
+        });
+
+        // --- AUTOCOMPLETAR DÍA DE LA SEMANA ---
+        const fechaInput = document.getElementById('fecha');
+        const diaSemanaInput = document.getElementById('dia_semana');
+        fechaInput.addEventListener('change', function() {
+            if (this.value) {
+                const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                const fecha = new Date(this.value + 'T00:00:00');
+                diaSemanaInput.value = dias[fecha.getDay()];
+            } else {
+                diaSemanaInput.value = '';
+            }
+        });
+
+        // --- LÓGICA CONDICIONAL PARA ZONA ---
+        const tipoZonaSelect = document.getElementById('tipo_zona');
+        const nombreZonaInput = document.getElementById('nombre_zona');
+        tipoZonaSelect.addEventListener('change', function() {
+            if (this.value === 'sin_dato') {
+                nombreZonaInput.value = '';
+                nombreZonaInput.disabled = true;
+            } else {
+                nombreZonaInput.disabled = false;
+            }
+        });
+
+        // --- LÓGICA CONDICIONAL PARA DATOS PNP ---
+        const modalidadRadios = document.querySelectorAll('input[name="modalidad_patrullaje"]');
+        const pnpInputs = [
+            document.getElementById('pnp_ape'),
+            document.getElementById('pnp_nom'),
+            document.getElementById('pnp_grado')
+        ];
+
+        function togglePnpFields(enable) {
+            pnpInputs.forEach(input => {
+                input.disabled = !enable;
+                if (!enable) {
+                    input.value = '';
+                }
+            });
+        }
+
+        modalidadRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                togglePnpFields(this.value === 'integrado');
+            });
+        });
+        
+        togglePnpFields(document.querySelector('input[name="modalidad_patrullaje"]:checked').value === 'integrado');
+
+
+        // --- LÓGICA CONDICIONAL PARA PLACA DE VEHÍCULO ---
+        const tipoVehSelect = document.getElementById('tipo_veh');
+        const placaContainer = document.getElementById('placa_container');
+
+        const placasData = {
+            moto: ["EU-3346", "EU-3345", "EU-3313", "EU-3357", "EU-3336", "EU-3319", "EU-3321", "EU-3354", "EU-3330", "EU-3347", "EU-3361", "EU-3332", "EU-3302", "EU-3310", "EU-3343", "EU-3334", "EU-3350", "EU-3312", "EU-3340", "EU-3308", "EU-3309", "EU5009", "EU5252", "EU5025", "EU5320", "EU5336", "EU4929", "EU4910", "EU4804", "EU4831", "EU4803", "EU5254", "EU4905", "EU5216", "EU4975", "EU5138", "EU4936", "EU4945", "EU5139", "EU-5374", "EU-5002", "EU5546", "EU5802", "EU5659", "EU5714", "EU5391", "EU-5310", "EU5806", "EU5547", "EU5890", "EU5880", "TMD-1001", "TMD-1002", "TMD-1003", "TMD-1004", "TMD-1005", "TMD-1006", "TMD-1007", "TMD-1008", "TMD-1009", "TMD-1010"],
+            camioneta: ["EUD-372", "EGY-521", "EAB-813", "EAB-777", "EAB-903", "EAB-776", "EAB-832", "EAB-821", "EAB-831", "EAB-814", "EAB-798", "EUI-191", "EUI-192", "EUI-193", "EUI-194", "EUI-195", "EUI-197", "EUI-198", "EUI-199", "EUI-200", "EUI-201", "EUI-202", "EUI-203", "EUI-204", "EUI-205", "EUI-206"]
+        };
+
+        function updatePlacaField() {
+            const selectedType = tipoVehSelect.value;
+            placaContainer.innerHTML = '<label for="placa_veh">Placa Vehículo</label>';
+
+            if (selectedType === 'moto' || selectedType === 'camioneta') {
+                const select = document.createElement('select');
+                select.id = 'placa_veh';
+                select.name = 'placa_veh';
+                let optionsHtml = '<option value="">Seleccione placa...</option>';
+                placasData[selectedType].forEach(placa => {
+                    optionsHtml += `<option value="${placa}">${placa}</option>`;
+                });
+                select.innerHTML = optionsHtml;
+                placaContainer.appendChild(select);
+            } else {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = 'placa_veh';
+                input.name = 'placa_veh';
+                placaContainer.appendChild(input);
+            }
+        }
+
+        tipoVehSelect.addEventListener('change', updatePlacaField);
+        updatePlacaField();
+
+
+        // --- LÓGICA CONDICIONAL PARA CÓDIGO DE OCURRENCIA ---
+        const codOcuSelect = document.getElementById('cod_ocu');
+        const medioUtilizadoSelect = document.getElementById('medio_utilizado');
+        const codigosHurtoHabilidad = ['010308', '010309', '010310', '010311', '010312', '010313'];
+        
+        codOcuSelect.addEventListener('change', function() {
+            const selectedValue = this.value;
+            if (codigosHurtoHabilidad.includes(selectedValue)) {
+                medioUtilizadoSelect.value = 'habilidad';
+                medioUtilizadoSelect.disabled = true;
+            } else {
+                medioUtilizadoSelect.disabled = false;
+                if (medioUtilizadoSelect.value === 'habilidad' && !codigosHurtoHabilidad.includes(selectedValue)) {
+                    medioUtilizadoSelect.value = '';
+                }
+            }
+        });
+        
+        // --- OBTENER GEORREFERENCIACIÓN ---
+        const getLocationBtn = document.getElementById('getLocationBtn');
+        const latitudInput = document.getElementById('latitud');
+        const longitudInput = document.getElementById('longitud');
+
+        getLocationBtn.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                alert('La geolocalización no es soportada por tu navegador.');
+                return;
+            }
+
+            this.disabled = true;
+            const originalText = this.innerHTML;
+            this.innerHTML = '<div class="spinner mr-2" style="border-top-color: white;"></div> Obteniendo...';
+
+            function success(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                latitudInput.value = latitude.toFixed(6);
+                longitudInput.value = longitude.toFixed(6);
+
+                getLocationBtn.disabled = false;
+                getLocationBtn.innerHTML = originalText;
+            }
+
+            function error() {
+                alert('No se pudo obtener tu ubicación. Asegúrate de haber concedido los permisos.');
+                getLocationBtn.disabled = false;
+                getLocationBtn.innerHTML = originalText;
+            }
+
+            navigator.geolocation.getCurrentPosition(success, error);
+        });
+
+        // --- CARGAR CÓDIGOS DE OCURRENCIA ---
+        const clasificador = {
+            "01 EMISIÓN DE ALERTAS TEMPRANAS A LA PNP, EN ACTIVIDADES PRESUNTAMENTE DELICTIVAS": {
+                "0101 PRESUNTAS ACTIVIDADES CONTRA LA VIDA, EL CUERPO Y LA SALUD": {
+                    "010101": "PRESUNTO HOMICIDIO", "010102": "PRESUNTO FEMINICIDIO", "010103": "PRESUNTO SICARIATO", "010104": "PRESUNTAS LESIONES LEVES Y GRAVES", "010105": "PRESUNTA EXPOSICIÓN A PELIGRO O ABANDONO DE PERSONAS"
+                },
+                "0102 PRESUNTA ACTIVIDAD CONTRA LA LIBERTAD": {
+                    "010201": "PRESUNTO CONTRA LA LIBERTAD PERSONAL (ACOSO, SECUESTRO)", "010202": "PRESUNTA TRATA DE PERSONAS", "010203": "PRESUNTA VIOLACIÓN LIBERTAD SEXUAL", "010204": "OTROS PRESUNTOS (INTIMIDAD, VIOLACIÓN DOMICILIO, ETC.)"
+                },
+                "0103 PRESUNTAS ACTIVIDADES CONTRA EL PATRIMONIO": {
+                    "010301": "PRESUNTO ROBO A PERSONAS", "010302": "PRESUNTO ROBO DE CASA HABITADA", "010303": "PRESUNTO ROBO DE GANADO (ABIGEATO)", "010304": "PRESUNTO ROBO A EMPRESAS", "010305": "PRESUNTO ROBO DE VEHÍCULOS", "010306": "PRESUNTO ROBO DE ACCESORIOS Y AUTOPARTES", "010307": "PRESUNTO ROBO A PASAJEROS EN VEHÍCULOS", "010308": "PRESUNTO DAÑO", "010309": "PRESUNTO HURTO A PERSONAS", "010310": "HURTO DE CASA HABITADA", "010311": "PRESUNTO HURTO DE GANADO (ABIGEATO)", "010312": "PRESUNTO HURTO A EMPRESAS", "010313": "PRESUNTO HURTO DE VEHÍCULOS", "010314": "PRESUNTO HURTO A PASAJEROS EN VEHÍCULOS", "010315": "PRESUNTO OTROS (RECEPTACION, ESTAFA, EXTORSIÓN)"
+                },
+                 "0104 PRESUNTAS ACTIVIDADES DELICTIVAS CONTRA LA SEG. PUB.": {
+                    "010401": "PRESUNTO PELIGRO COMÚN (INCENDIO, CONDUCCIÓN EBRIEDAD, TENENCIA ARMAS)", "010402": "PRESUNTO CONTRA EL TRANSPORTE (SEGURIDAD, ENTORPECIMIENTO)"
+                },
+                "0105 PRE. ACTIV.CONTRA LA SALUD PUB.": {
+                    "010501": "PRESUNTA CONTAMINACIÓN Y PROPAGACIÓN", "010502": "PRESUNTO TRÁFICO ILÍCITO DE DROGAS"
+                },
+                "0106 PRE. ACTIV. AMBIENTALES": {
+                    "010601": "PRESUNTA ACTIVIDAD CONTRA LOS RECURSOS NATURALES Y MEDIO AMBIENTE", "010602": "PRESUNTA ACTIVIDAD CONTRA LOS RECURSOS NATURALES (TRÁFICO ILEGAL DE ESPECIES)"
+                },
+                "0107 PRESUNTA ACTIVIDAD CONTRA LA TRANQUILIDAD PUB": {
+                    "010701": "PRESUNTA ACTIVIDAD CONTRA LA PAZ PÚBLICA (DISTURBIOS, APOLOGIA, ORG. CRIMINAL)", "010702": "PRESUNTA ACTIVIDAD TERRORISTA", "010703": "OTROS PRESUNTOS (DISCRIMINACIÓN, GENOCIDIO, TORTURA)"
+                },
+                "0108 PRESUNTAS ACTIV. CONTRA LA ADM. PUB.": {
+                    "010801": "COMETIDOS POR FUNCIONARIOS PÚBLICOS (ABUSO AUTORIDAD, MALVERSACIÓN)", "010802": "COMETIDOS POR PARTICULARES (USURPACIÓN AUTORIDAD, VIOLENCIA, RESISTENCIA)"
+                },
+                "0109 PRE. ACTIV. CONTRA LOS PODERES DEL ESTADO": {
+                    "010901": "REBELIÓN, SEDICIÓN Y MOTÍN"
+                }
+            },
+             "02 EMISIÓN DE ALERTAS EN APOYO A LA PNP EN PRESUNTAS FALTAS": {
+                "0201 PRESUNTA ACTIV. CONTRA LA PERSONA": { "020101": "PRESUNTAS LESIONES (MUY LEVES)", "020102": "PRESUNTO MALTRATO (SIN LESIÓN)", "020103": "PRESUNTAS PELEAS CALLEJERAS", "020104": "PRESUNTA MORDEDURA CANINA O LESIÓN DE ANIMAL" },
+                "0202 PRESUNTA ACTIV. CONTRA EL PATRIMONIO": { "020201": "PRESUNTO HURTO SIMPLE (NO SOBREPASE RMV)", "020202": "PRESUNTO DAÑO A LA PROPIEDAD", "020203": "PRESUNTO HURTO FAMÉLICO", "020204": "PRESUNTA USURPACION BREVE Y JUEGOS PROHIBIDOS" },
+                "0203 PRE. ACTIV. CONTRA LA SEG. PÚBLICA": { "020301": "ARROJO DE BASURA O QUEMARLA", "020302": "PRESUNTA OBSTRUCCIÓN Y ARROJO DE ESCOMBROS", "020303": "CONDUCIR VEHÍCULO NO MOTORIZADO A EXCESIVA VELOCIDAD" },
+                "0204 PRESUNTA ACTIV. CONTRA LAS BUENAS COSTUMBRES": { "020401": "PRESUNTO CONSUMO DE ALCOHOL O DROGAS PERTURBANDO", "020402": "PRESUNTA DESTRUCCIÓN DE PLANTAS", "020403": "PRESUNTO ACTOS DE CRUELDAD CONTRA LOS ANIMALES", "020404": "PRESUNTA PROPOSICIÓN INMORAL O DESHONESTA" },
+                "0205 PRESUNTA ACTIV. CONTRA LA TRANQUIL. PUB.": { "020501": "PERTURBAR ACTOS SOLEMNES", "020502": "FALTAMIENTO DE PALABRA A UNA AUTORIDAD", "020503": "OCULTAR SU NOMBRE, DOMICILIO A LA AUTORIDAD", "020504": "EL QUE NIEGA AUXILIO A UNA AUTORIDAD", "020505": "PERTURBAR CON DISCUSIONES RUIDOS" }
+            },
+            "03 EMISIÓN DE ALERTAS EN APOYO A GERENCIAS, EN PRESUNTAS INFRACCIONES": {
+                "0301 PRESUNTOS ACCIDENTES E INFRACCIONES AL TRÁNSITO": {
+                    "030101": "PRESUNTO ATROPELLO", "030102": "PRESUNTO ATROPELLO Y FUGA", "030103": "PRESUNTO CHOQUE", "030104": "PRESUNTO CHOQUE Y FUGA", "030105": "OTROS PRESUNTOS ACCIDENTES (DESPISTE, VOLCADURA)", "030106": "APOYO CONTROL DE TRÁNSITO VEHÍCULAR", "030107": "PRESUNTO VEHÍCULO ABANDONADO", "030108": "VEHÍCULOS NO AUTORIZADOS O PROHIBIDOS", "030109": "VEHÍCULOS QUE HACEN PIQUES Y CARRERAS", "030110": "PARADEROS Y VEHÍCULOS INFORMALES", "030111": "VEHÍCULOS ESTACIONADOS EN ZONA PROHIBIDA", "030112": "OTRAS INFRACCIONES AL RGTO. DE TRÁNSITO"
+                },
+                "0302 PRESUNTA ACTIV. CONTRA LA LEY DE PROTEC. Y BIENESTAR ANIMAL": { "030201": "CONTRA LEY 30407 (ABANDONO, PELEAS, VENTA ILEGAL)" },
+                "0303 PRESUNTA ACTIV. DE PERSONAS QUE AFECTAN TRANQUILIDAD Y EL ORDEN": { "030301": "CAMBISTAS EN LA VÍA PÚBLICA", "030302": "LLAMADORES, JALADORES Y PARQUEADORES INFORMALES", "030303": "RECICLADORES FORMALES O INFORMALES", "030304": "ORATES Y/O INDIGENTES AGRESIVOS", "030305": "PRESUNTAS PERSONAS EN ACTITUD SOSPECHOSA", "030306": "PRESUNTAS PERSONAS EN VEHÍCULOS SOSPECHOSOS", "030307": "PRESUNTOS TRABAJADORES SEXUALES EN LA VIA PÚBLICA", "030308": "PRESUNTAS PERSONAS QUE MICCIONAN EN VIA PÚBLICA", "030309": "OTROS PRESUNTOS (ESPECIFICAR)" },
+                "0304 PRESUNTAS INFRACCIONES A LAS ORDENANZAS Y LICENCIAS MUNICIPALES": { "030401": "COMERCIO EN VÍA PÚBLICA DISTINTA AL AUTORIZADO", "030402": "COMERCIO EN VÍA PÚBLICA NO AUTORIZADO", "030403": "COMERCIO SIN LICENCIA DE FUNCIONAMIENTO", "030404": "CONSTRUCCIONES SIN LICENCIA MUNICIPAL", "030405": "TRABAJO SEXUAL CLANDESTINO EN INMUEBLE", "030406": "ESTABLECIMIENTOS EN MALAS CONDICIONES DE LIMPIEZA", "030407": "RUIDOS MOLESTOS", "030408": "OBSTRUCCIÓN DE CALZADA, VEREDA SIN SEÑALIZACIÓN", "030409": "INGERIR ALCOHOL EN LA VIA PÚBLICA", "030410": "OTROS (ESPECIFICAR)" }
+            },
+            "04 AYUDA Y APOYO A PERSONAS Y ENTIDADES": {
+                "0401 AYUDA, AUXILIO Y RESCATE DE PERSONAS": { "040101": "RESCATE Y AUXILIO DE PERSONAS", "040102": "AUXILIO VIAL", "040103": "MENORES Y ANCIANOS EN ESTADO DE ABANDONO", "0040104": "APOYO AL VECINO", "040105": "PERSONAS EXTRAVIADAS, DESAPARECIDAS Y DESORIENTADAS", "040106": "APOYO AL TURISTA", "040107": "ENTREVISTA POR CONFLICTO VECINAL", "040108": "OTROS (ESPECIFICAR)" },
+                "0402 APOYO A OTRAS GERENCIAS O AREAS DE LA MUNICIPALIDAD": { "040201": "FISCALIZACIÓN Y OTROS (ESPECIFICAR)" },
+                "0403 APOYO A OTRAS ENTIDADES": { "040301": "POLICÍA NACIONAL Y OTROS (ESPECIFICAR)" }
+            },
+            "05 EMISIÓN DE ALERTAS EN DESASTRES, INFRAESTRUCTURA Y SERVICIOS": {
+                "0501 DESASTRES": { "050101": "HUAYCOS, INUNDACIONES Y DESPLAZAMIENTOS", "050102": "OTROS FENÓMENOS NATURALES", "050103": "INCENDIOS", "050104": "AMAGO DE INCENDIOS", "050105": "FUGA DE GAS Y DERRAME DE SUSTANCIAS TÓXICAS", "050106": "CAÍDA DE PUENTES", "050107": "OTROS (ESPECIFICAR)" },
+                "0502 INFRAESTRUCTURA Y SERVICIOS ESENCIALES AFECTADOS": { "050201": "CORTE DE FLUIDO ELÉCTRICO/AGUA/INTERNET/GAS/TELÉFONO", "050202": "ANIEGOS Y/O PROBLEMAS DE DESAGÜE", "050203": "SEMÁFOROS APAGADOS O CON DESPERFECTOS", "050204": "CAÍDA DE POSTES, CABLES, ÁRBOLES U OTROS", "050205": "VIVIENDAS COLAPSADAS", "050206": "BUZONES SIN TAPA", "050207": "TRABAJO DE TERCEROS (INFORMAL Y/O SIN SEGURIDAD)", "050208": "OTROS" },
+                "0503 ESPACIOS PÚBLICOS EN RIESGO": { "050301": "PARQUES Y CALLES SIN ILUMINACIÓN O DEFICIENTE", "050302": "OBRAS INCONCLUSAS EN LA VIA PÚBLICA", "050303": "CONSTRUCCIONES ABANDONADAS", "050304": "VIAS SEMI OBSTRUIDAS (BACHES, CONGESTIÓN)", "050305": "MOBILIARIO URBANO DETERIORADO", "050306": "VENTA DE MERCADERÍA USADA (CACHINAS)", "050307": "TALLERES EN LA VIA PÚBLICA", "050308": "OTROS (ESPECIFICAR)" }
+            },
+            "06 ACONTECIMIENTOS ESPECIALES": {
+                "0601 PRESUNTOS ACONTECIMIENTOS ESPECIALES": {
+                    "060101": "SUICIDIO", "060102": "INTENTO DE SUICIDIO", "060103": "MUERTE REPENTINA Y/O NATURAL", "060104": "OTROS (ESPECIFICAR)"
+                }
+            },
+             "07 OPERATIVOS": {
+                "0701 OPERATIVO MUNICIPAL": { "070101": "OPERATIVO PREVENTIVO", "070102": "PROTECCIÓN ESCOLAR", "070103": "ACELERAMIENTO Y DESCONGESTION VEHICULAR", "070104": "OTROS OPERATIVOS MUNICIPALES" },
+                "0702 ESTRATEGIAS Y OPERATIVOS ESPECIALES": { "070201": "EN APOYO A LA PNP EN PROGRAMAS PREVENTIVOS", "070202": "APOYO A OTRAS ENTIDADES EN PROGRAMAS PREVENTIVOS", "070203": "SERENAZGO SIN FRONTERAS", "070204": "PATRULLAJE MIXTO (SERENAZGO, JJVV Y PNP)", "070205": "CONTACTO Y CONTROL CIUDADANO", "070206": "OTROS (ESPECIFICAR)" }
+            }
+        };
+
+        for (const generic in clasificador) {
+            const genericHeader = document.createElement('option');
+            genericHeader.textContent = `--- ${generic} ---`;
+            genericHeader.disabled = true;
+            genericHeader.style.fontWeight = 'bold';
+            genericHeader.style.backgroundColor = '#f3f4f6';
+            codOcuSelect.appendChild(genericHeader);
+
+            for (const specific in clasificador[generic]) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = specific;
+                for (const code in clasificador[generic][specific]) {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = `${code} - ${clasificador[generic][specific][code]}`;
+                    optgroup.appendChild(option);
+                }
+                codOcuSelect.appendChild(optgroup);
+            }
+        }
+
+        // --- CONSULTA DNI SERENO ---
+        const dniSerenoInput = document.getElementById('dni_sereno');
+        const nombreSerenoInput = document.getElementById('nombre_sereno');
+        const dniStatus = document.getElementById('dni_status');
+
+        dniSerenoInput.addEventListener('blur', async function() {
+            const dni = this.value;
+            
+            if (dni.length !== 8) {
+                dniStatus.innerHTML = '';
+                return;
+            }
+
+            dniStatus.innerHTML = '<div class="spinner ml-2"></div>';
+            nombreSerenoInput.value = 'Consultando...';
+
+            const apiToken = 'sk_10213.MkMCcxbxWKOAV2G3UzZzTuFe2G77jYrY';
+            const apiUrl = `https://api.apis.net.pe/v1/dni?numero=${dni}`;
+            const proxyUrl = 'https://corsproxy.io/?';
+
+            try {
+                const response = await fetch(proxyUrl + apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${apiToken}`
+                    }
+                });
+
+                dniStatus.innerHTML = '';
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const fullName = `${data.apellidoPaterno} ${data.apellidoMaterno}, ${data.nombres}`;
+                    nombreSerenoInput.value = fullName;
+                    dniStatus.innerHTML = '<span class="ml-2 text-green-500">✔️</span>';
+                } else {
+                    const errorData = await response.json();
+                    nombreSerenoInput.value = '';
+                    dniStatus.innerHTML = '<span class="ml-2 text-red-500">❌ No encontrado</span>';
+                    console.error('API Error:', errorData.message || 'El DNI no fue encontrado.');
+                }
+            } catch (error) {
+                nombreSerenoInput.value = '';
+                dniStatus.innerHTML = '<span class="ml-2 text-red-500">❌ Error de red</span>';
+                console.error('Error al consultar la API:', error);
+            }
+        });
+    });
+    </script>
+</body>
+</html>
+

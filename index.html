@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma CODISEC Chorrillos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .modal-bg { background-color: rgba(0,0,0,0.5); }
+        .modal-content { max-height: 90vh; }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Ocultar elementos por defecto */
+        .admin-only { display: none; }
+
+        /* Estilos del nuevo formulario */
+        fieldset {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        legend {
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 0 0.5rem;
+            color: #111827;
+        }
+        label {
+            font-weight: 500;
+            color: #374151;
+        }
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            border-radius: 0.375rem;
+            border: 1px solid #d1d5db;
+            padding: 0.5rem 0.75rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        input:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+        #placa_container select, #placa_container input {
+             margin-top: 0; /* Ensures alignment with other fields */
+        }
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .grid-form-col-span-full {
+             grid-column: 1 / -1;
+        }
+        .grid-form-col-span-2 {
+            grid-column: span 1 / span 1;
+        }
+        @media (min-width: 1024px) {
+            .grid-form-col-span-2 {
+                grid-column: span 2 / span 2;
+            }
+        }
+        .spinner {
+            display: inline-block;
+            border: 2px solid rgba(0,0,0,.1);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm text-center">
+            <div class="p-6">
+                <img src="logo-codisec.png" alt="Logo CODISEC" class="mx-auto h-16 mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Plataforma de Ocurrencias</h2>
+                <p class="text-sm text-gray-500 mt-2">Inicia sesión para continuar</p>
+            </div>
+            <div class="p-6">
+                <button id="google-signin-btn" class="w-full bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 font-bold py-2 px-4 rounded-lg shadow-sm transition duration-300 flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48px" height="48px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.223,0-9.651-3.358-11.303-8H6.306C9.656,39.663,16.318,44,24,44z"></path><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C42.012,36.49,44,30.638,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path></svg>
+                    Iniciar sesión con Google
+                </button>
+                <p id="auth-error" class="text-red-500 text-sm text-center mt-4 hidden"></p>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="app" class="flex flex-col h-screen hidden">
+        
+        <!-- Header -->
+        <header class="bg-white shadow-md p-4 flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-2">
+            <div class="flex items-center space-x-4">
+                <div class="bg-blue-900 p-2 rounded-lg">
+                    <img src="logo-codisec.png" alt="Logo CODISEC Chorrillos" class="h-10">
+                </div>
+                <h1 class="text-base sm:text-xl font-bold text-gray-700">Plataforma de Ocurrencias</h1>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+                <div id="user-info" class="text-center sm:text-right">
+                    <p class="text-sm font-medium">Usuario: <span id="userEmailDisplay" class="font-normal text-blue-600"></span></p>
+                    <p class="text-xs text-gray-500">Rol: <span id="userRoleDisplay" class="font-semibold"></span></p>
+                </div>
+                <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-lg text-sm hidden">Salir</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow p-4 md:p-6 lg:p-8 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-semibold">Dashboard de Incidencias</h2>
+                    <button id="add-occurrence-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 flex items-center space-x-2 w-full sm:w-auto justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        <span>Registrar Ocurrencia</span>
+                    </button>
+                </div>
+
+                <!-- Admin Panel -->
+                <div id="admin-dashboard" class="admin-only space-y-6 mb-6">
+                    <h3 class="text-xl font-semibold border-b pb-2">Panel de Administrador</h3>
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h4 class="font-semibold mb-2">Filtrar por Fecha</h4>
+                        <div class="flex items-center space-x-4">
+                            <div>
+                                <label for="start-date" class="text-sm font-medium">Fecha de Inicio</label>
+                                <input type="date" id="start-date" name="start-date" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md">
+                            </div>
+                            <div>
+                                <label for="end-date" class="text-sm font-medium">Fecha de Fin</label>
+                                <input type="date" id="end-date" name="end-date" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md">
+                            </div>
+                            <div class="pt-5 flex space-x-2">
+                                <button id="filter-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-sm">Filtrar</button>
+                                <button id="clear-filter-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg text-sm">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Mapa y Estadísticas -->
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                        <div class="lg:col-span-3 bg-white p-4 rounded-lg shadow-md">
+                             <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-semibold">Mapa de Calor de Incidencias</h3>
+                                <div class="flex space-x-2">
+                                    <button id="export-excel-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-3 rounded-lg text-sm">Exportar Excel</button>
+                                    <button id="export-kml-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-1 px-3 rounded-lg text-sm">Exportar KML</button>
+                                </div>
+                             </div>
+                             <div id="map" class="rounded-lg h-96 z-10"></div>
+                        </div>
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white p-4 rounded-lg shadow-md">
+                                <h3 class="font-semibold mb-2">Ocurrencias por Tipo</h3>
+                                <canvas id="type-chart"></canvas>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-md">
+                                <h3 class="font-semibold mb-2">Incidencias por Turno</h3>
+                                <canvas id="turn-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Ocurrencias Recientes -->
+                <div class="bg-white p-4 rounded-lg shadow-md">
+                    <h3 class="font-semibold mb-4">Ocurrencias Recientes</h3>
+                    <div id="loading" class="flex justify-center items-center py-8">
+                        <div class="loader"></div>
+                        <p class="ml-4">Cargando datos...</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500 hidden" id="occurrences-table">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">N° Parte</th>
+                                    <th scope="col" class="px-6 py-3">Fecha/Hora</th>
+                                    <th scope="col" class="px-6 py-3">Modalidad</th>
+                                    <th scope="col" class="px-6 py-3">Origen</th>
+                                    <th scope="col" class="px-6 py-3">Dirección</th>
+                                    <th scope="col" class="px-6 py-3">Estado</th>
+                                    <th scope="col" class="px-6 py-3">Evidencia</th>
+                                    <th scope="col" class="px-6 py-3 admin-only">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="occurrences-list">
+                                <!-- Las filas se insertarán dinámicamente aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                     <p id="no-occurrences" class="text-center text-gray-500 py-8 hidden">No hay ocurrencias registradas.</p>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Occurrence Form Modal -->
+    <div id="form-modal" class="fixed inset-0 modal-bg z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-7xl modal-content overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h2 id="form-title" class="text-2xl font-bold text-gray-800">Formulario de Registro</h2>
+                <p class="text-sm text-gray-500">Basado en el Anexo R.M. N° 0427-2024-IN</p>
+            </div>
+            
+            <form id="occurrence-form" class="p-6">
+                <input type="hidden" id="edit-doc-id" name="editDocId">
+                
+                <!-- 1. GENERALIDADES -->
+                <fieldset>
+                    <legend>1. Generalidades</legend>
+                    <div class="grid-form mt-4">
+                        <div>
+                            <label for="nro_ocurrencia">N° de Ocurrencia</label>
+                            <input type="text" id="nro_ocurrencia" name="nro_ocurrencia" readonly class="bg-gray-100 font-bold">
+                        </div>
+                        <div>
+                            <label for="fecha">Fecha</label>
+                            <input type="date" id="fecha" name="fecha">
+                        </div>
+                        <div>
+                            <label for="dia_semana">Día de la Semana</label>
+                            <input type="text" id="dia_semana" name="dia_semana" readonly class="bg-gray-100">
+                        </div>
+                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="hora_alerta">Hora Alerta</label>
+                                <input type="time" id="hora_alerta" name="hora_alerta">
+                            </div>
+                            <div>
+                                <label for="hora_llegada">Hora Llegada</label>
+                                <input type="time" id="hora_llegada" name="hora_llegada">
+                            </div>
+                            <div>
+                                <label for="hora_repliegue">Hora Repliegue</label>
+                                <input type="time" id="hora_repliegue" name="hora_repliegue">
+                            </div>
+                        </div>
+                        <div>
+                            <label>Turno</label>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center"><input type="radio" name="turno" value="mañana" class="mr-2">Mañana</label>
+                                <label class="flex items-center"><input type="radio" name="turno" value="tarde" class="mr-2">Tarde</label>
+                                <label class="flex items-center"><input type="radio" name="turno" value="noche" class="mr-2">Noche</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="dni_sereno">DNI (Sereno) <span id="dni_status" class="inline-block align-middle"></span></label>
+                            <input type="number" id="dni_sereno" name="dni_sereno" maxlength="8">
+                        </div>
+                        <div class="grid-form-col-span-2">
+                            <label for="nombre_sereno">Apellidos y Nombres (Sereno)</label>
+                            <input type="text" id="nombre_sereno" name="nombre_sereno">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 grid-form-col-span-2">
+                            <div>
+                                <label for="ubigeo_dpto">Departamento</label>
+                                <input type="text" id="ubigeo_dpto" name="ubigeo_dpto" value="Lima">
+                            </div>
+                            <div>
+                                <label for="ubigeo_prov">Provincia</label>
+                                <input type="text" id="ubigeo_prov" name="ubigeo_prov" value="Lima">
+                            </div>
+                            <div>
+                                <label for="ubigeo_dist">Distrito</label>
+                                <input type="text" id="ubigeo_dist" name="ubigeo_dist" value="Chorrillos">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="origen">Origen</label>
+                            <select id="origen" name="origen">
+                                <option value="">Seleccione...</option>
+                                <option value="camaras">Visualización Cámaras Video Vigilancia</option>
+                                <option value="operativos">Operativos</option>
+                                <option value="telefono">Requerimiento Telefónico</option>
+                                <option value="patrullaje">Patrullaje</option>
+                                <option value="redes">Redes Sociales</option>
+                                <option value="boton_panico">Botón de Pánico</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Modalidad Patrullaje</label>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center"><input type="radio" name="modalidad_patrullaje" value="integrado" class="mr-2">Integrado</label>
+                                <label class="flex items-center"><input type="radio" name="modalidad_patrullaje" value="municipal" class="mr-2" checked>Municipal</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="tipo_patrullaje">Tipo de Patrullaje</label>
+                            <select id="tipo_patrullaje" name="tipo_patrullaje">
+                                <option value="">Seleccione...</option>
+                                <option value="motorizado">Motorizado</option>
+                                <option value="a_pie">A pie</option>
+                                <option value="bicicleta">Bicicleta</option>
+                                <option value="aereo">Aéreo</option>
+                                <option value="canino">Canino</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 grid-form-col-span-2">
+                            <div>
+                                <label for="pnp_ape">Apellidos (PNP)</label>
+                                <input type="text" id="pnp_ape" name="pnp_ape" disabled>
+                            </div>
+                             <div>
+                                <label for="pnp_nom">Nombres (PNP)</label>
+                                <input type="text" id="pnp_nom" name="pnp_nom" disabled>
+                            </div>
+                            <div>
+                                <label for="pnp_grado">Grado (PNP)</label>
+                                <input type="text" id="pnp_grado" name="pnp_grado" disabled>
+                            </div>
+                        </div>
+                        <div>
+                             <label for="comisaria">Comisaría</label>
+                             <select id="comisaria" name="comisaria">
+                                <option value="">Seleccione...</option>
+                                <option value="villa">Villa</option>
+                                <option value="mateo">Mateo</option>
+                                <option value="centro">Centro</option>
+                                <option value="san_genaro">San Genaro</option>
+                             </select>
+                        </div>
+                        <div>
+                            <label for="tipo_veh">Tipo de Vehículo</label>
+                            <select id="tipo_veh" name="tipo_veh">
+                                <option value="">Seleccione...</option>
+                                <option value="auto">Auto</option>
+                                <option value="camioneta">Camioneta Doble Cabina</option>
+                                <option value="moto">Moto Lineal</option>
+                                <option value="cuatrimoto">Cuatrimoto</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div id="placa_container">
+                            <label for="placa_veh">Placa Vehículo</label>
+                            <input type="text" id="placa_veh" name="placa_veh">
+                        </div>
+                        <div class="grid-form-col-span-full">
+                            <label for="tipo_generico">Tipo Genérico</label>
+                            <select id="tipo_generico" name="tipo_generico"></select>
+                        </div>
+                        <div class="grid-form-col-span-full">
+                            <label for="tipo_especifico">Tipo Específico</label>
+                            <select id="tipo_especifico" name="tipo_especifico" disabled></select>
+                        </div>
+                        <div class="grid-form-col-span-full">
+                            <label for="modalidad">Modalidad</label>
+                            <select id="modalidad" name="modalidad" disabled></select>
+                        </div>
+                        <div id="modalidad_otros_container" class="grid-form-col-span-full hidden">
+                            <label for="modalidad_otros">Especifique otra modalidad</label>
+                            <input type="text" id="modalidad_otros" name="modalidad_otros">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- 2. DATOS DEL AUTOR / AGRESOR / CONDUCTOR -->
+                <fieldset>
+                    <legend>2. Datos del Autor / Agresor / Conductor(es)</legend>
+                    <div class="mt-4">
+                        <label>Identidad</label>
+                        <div class="flex items-center space-x-4 mt-2">
+                            <label class="flex items-center"><input type="radio" name="identidad_autor" value="si" class="mr-2">Sí Identificado</label>
+                            <label class="flex items-center"><input type="radio" name="identidad_autor" value="no" class="mr-2">No Identificado</label>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Nota: Si no se identifica, registre el género. En accidentes con conductor ausente, escriba "Consulta SUNARP".</p>
+                    </div>
+                    <div class="space-y-4 mt-4">
+                        <!-- Autor 1 -->
+                        <div class="grid-form border p-3 rounded-md">
+                            <span class="font-bold text-gray-600 col-span-full">Involucrado 1</span>
+                            <div class="grid-form-col-span-2"><input type="text" name="autor_1_nombre" placeholder="Apellidos y Nombres"></div>
+                            <div><input type="number" name="autor_1_edad" placeholder="Edad"></div>
+                            <div><input type="text" name="autor_1_placa" placeholder="Placa"></div>
+                        </div>
+                         <!-- Autor 2 -->
+                        <div class="grid-form border p-3 rounded-md">
+                            <span class="font-bold text-gray-600 col-span-full">Involucrado 2</span>
+                            <div class="grid-form-col-span-2"><input type="text" name="autor_2_nombre" placeholder="Apellidos y Nombres"></div>
+                            <div><input type="number" name="autor_2_edad" placeholder="Edad"></div>
+                            <div><input type="text" name="autor_2_placa" placeholder="Placa"></div>
+                        </div>
+                         <!-- Autor 3 -->
+                        <div class="grid-form border p-3 rounded-md">
+                            <span class="font-bold text-gray-600 col-span-full">Involucrado 3</span>
+                            <div class="grid-form-col-span-2"><input type="text" name="autor_3_nombre" placeholder="Apellidos y Nombres"></div>
+                            <div><input type="number" name="autor_3_edad" placeholder="Edad"></div>
+                            <div><input type="text" name="autor_3_placa" placeholder="Placa"></div>
+                        </div>
+                    </div>
+                    <div class="grid-form mt-4 border-t pt-4">
+                        <div><label>Cant. Total</label><input type="number" name="autor_cant_total"></div>
+                        <div><label>Cant. Masc.</label><input type="number" name="autor_cant_masc"></div>
+                        <div><label>Cant. Fem.</label><input type="number" name="autor_cant_fem"></div>
+                        <div><label>Cant. Mayores</label><input type="number" name="autor_cant_may"></div>
+                        <div><label>Cant. Menores</label><input type="number" name="autor_cant_men"></div>
+                    </div>
+                </fieldset>
+
+                <!-- 3. DATOS DE LA VÍCTIMA / BENEFICIARIO -->
+                <fieldset>
+                    <legend>3. Datos de la Víctima / Beneficiario</legend>
+                    <p class="text-sm text-gray-500 mt-2">Nota: Si las víctimas son el vecindario, escribir "COMUNIDAD".</p>
+                    <div class="space-y-4 mt-4">
+                         <!-- Victima 1 -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border p-3 rounded-md items-center">
+                            <span class="font-bold text-gray-600">Víctima 1</span>
+                            <div class="md:col-span-2"><input type="text" name="victima_1_nombre" placeholder="Apellidos y Nombres o características"></div>
+                            <div><input type="number" name="victima_1_edad" placeholder="Edad"></div>
+                        </div>
+                        <!-- Victima 2 -->
+                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border p-3 rounded-md items-center">
+                            <span class="font-bold text-gray-600">Víctima 2</span>
+                            <div class="md:col-span-2"><input type="text" name="victima_2_nombre" placeholder="Apellidos y Nombres o características"></div>
+                            <div><input type="number" name="victima_2_edad" placeholder="Edad"></div>
+                        </div>
+                        <!-- Victima 3 -->
+                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border p-3 rounded-md items-center">
+                            <span class="font-bold text-gray-600">Víctima 3</span>
+                            <div class="md:col-span-2"><input type="text" name="victima_3_nombre" placeholder="Apellidos y Nombres o características"></div>
+                            <div><input type="number" name="victima_3_edad" placeholder="Edad"></div>
+                        </div>
+                    </div>
+                     <div class="grid-form mt-4 border-t pt-4">
+                        <div><label>Cant. Total</label><input type="number" name="victima_cant_total"></div>
+                        <div><label>Cant. Masc.</label><input type="number" name="victima_cant_masc"></div>
+                        <div><label>Cant. Fem.</label><input type="number" name="victima_cant_fem"></div>
+                        <div><label>Cant. Mayores</label><input type="number" name="victima_cant_may"></div>
+                        <div><label>Cant. Menores</label><input type="number" name="victima_cant_men"></div>
+                    </div>
+                </fieldset>
+
+                <!-- 4. DATOS DE LA OCURRENCIA -->
+                <fieldset>
+                    <legend>4. Datos de la Ocurrencia</legend>
+                    <div class="grid-form mt-4">
+                        <div>
+                            <label for="relacion_victima_victimario">Relación Víctima - Victimario</label>
+                            <select id="relacion_victima_victimario" name="relacion_victima_victimario">
+                                <option value="">Seleccione...</option>
+                                <option>Esposa o ex esposa</option>
+                                <option>Pareja o ex pareja</option>
+                                <option>Padre</option>
+                                <option>Madre</option>
+                                <option>Familiar</option>
+                                <option>Conocido</option>
+                                <option>Desconocido</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Resultado</label>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center"><input type="radio" name="resultado" value="consumado" class="mr-2">Hecho consumado</label>
+                                <label class="flex items-center"><input type="radio" name="resultado" value="frustrado" class="mr-2">Hecho frustrado</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="lugar_ocu">Lugar de Ocurrencia</label>
+                            <select id="lugar_ocu" name="lugar_ocu">
+                                <option value="">Seleccione...</option>
+                                <option>Vía pública</option>
+                                <option>Inmueble particular</option>
+                                <option>Centro comercial</option>
+                                <option>Depósito</option>
+                                <option>Dependencia estatal</option>
+                                <option>Fábrica</option>
+                                <option>Entidad financiera</option>
+                                <option>Otros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="medio_utilizado">Medio Utilizado</label>
+                            <select id="medio_utilizado" name="medio_utilizado">
+                                <option value="">Seleccione...</option>
+                                <option value="arma_fuego">Arma de fuego</option>
+                                <option value="arma_blanca">Arma blanca</option>
+                                <option value="agresion">Agresión</option>
+                                <option value="amenaza">Amenaza</option>
+                                <option value="fuerza">Fuerza</option>
+                                <option value="engano">Engaño</option>
+                                <option value="habilidad">Habilidad</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div class="grid-form-col-span-2">
+                            <label>Consecuencias (seleccione una o más)</label>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="materiales" class="mr-2">Materiales</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="personales" class="mr-2">Personales</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="psicologico" class="mr-2">Psicológico</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="muerte" class="mr-2">Muerte</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="desorden" class="mr-2">Desorden</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="ocupacion_indebida" class="mr-2">Ocupación indebida</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="paz_orden" class="mr-2">Paz y orden</label>
+                                <label class="flex items-center"><input type="checkbox" name="consecuencias[]" value="acciones_disuasivas" class="mr-2">Acciones disuasivas</label>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <!-- 5. DIRECCIÓN Y GEORREFERENCIACIÓN -->
+                <fieldset>
+                    <legend>5. Dirección y Georreferenciación</legend>
+                     <div class="grid-form mt-4">
+                        <div>
+                            <label for="tipo_via">Tipo de Vía</label>
+                            <select id="tipo_via" name="tipo_via">
+                                <option value="">Seleccione...</option>
+                                <option>Avenida</option>
+                                <option>Calle</option>
+                                <option>Jirón</option>
+                                <option>Pasaje</option>
+                                <option>Sin dato</option>
+                            </select>
+                        </div>
+                        <div class="grid-form-col-span-2">
+                             <label for="direccion">Dirección</label>
+                             <input type="text" id="direccion" name="direccion">
+                        </div>
+                        <div class="grid-form-col-span-2">
+                             <label for="referencia">Referencia</label>
+                             <input type="text" id="referencia" name="referencia">
+                        </div>
+                        <div>
+                             <label for="manzana">Manzana</label>
+                             <input type="text" id="manzana" name="manzana">
+                        </div>
+                         <div>
+                             <label for="lote">Lote</label>
+                             <input type="text" id="lote" name="lote">
+                        </div>
+                        <div>
+                            <label for="tipo_zona">Tipo de Zona</label>
+                            <select id="tipo_zona" name="tipo_zona">
+                                <option value="">Seleccione...</option>
+                                <option>Asoc. Vivienda</option>
+                                <option>Barrio</option>
+                                <option>Conj. Hab.</option>
+                                <option>Coop. Viv.</option>
+                                <option>P. Joven</option>
+                                <option>UPIS</option>
+                                <option>Urbanización</option>
+                                <option value="sin_dato">Sin dato</option>
+                            </select>
+                        </div>
+                        <div>
+                             <label for="nombre_zona">Nombre de la Zona</label>
+                             <input type="text" id="nombre_zona" name="nombre_zona">
+                        </div>
+                         <div>
+                             <label for="sector_patrullaje">Sector de Patrullaje</label>
+                             <select id="sector_patrullaje" name="sector_patrullaje">
+                                <option value="">Seleccione...</option>
+                                <option value="sector_1">Sector 1</option>
+                                <option value="sector_2">Sector 2</option>
+                                <option value="sector_3">Sector 3</option>
+                                <option value="sector_4">Sector 4</option>
+                                <option value="sector_5">Sector 5</option>
+                             </select>
+                        </div>
+                         <div>
+                             <label for="latitud">Latitud</label>
+                             <input type="text" id="latitud" name="latitud">
+                        </div>
+                         <div>
+                             <label for="longitud">Longitud</label>
+                             <input type="text" id="longitud" name="longitud">
+                        </div>
+                        <div class="grid-form-col-span-full">
+                             <button type="button" id="getLocationBtn" class="w-full flex items-center justify-center bg-gray-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" /></svg>
+                                Obtener Ubicación Actual
+                            </button>
+                        </div>
+                     </div>
+                </fieldset>
+
+                <!-- 6. DATOS IMPORTANTES -->
+                <fieldset>
+                    <legend>6. Sección Datos Importantes</legend>
+                    <div class="mt-4">
+                         <label for="datos_importantes">Descripción (máximo 140 caracteres)</label>
+                         <textarea id="datos_importantes" name="datos_importantes" rows="3" maxlength="140"></textarea>
+                    </div>
+                    <div class="mt-4">
+                        <label for="evidencia_foto" class="block mb-2">Adjuntar Evidencia Fotográfica</label>
+                        <input type="file" id="evidencia_foto" name="evidencia_foto" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                        <div id="evidence-preview-container" class="mt-2"></div>
+                    </div>
+                </fieldset>
+
+                <!-- Buttons -->
+                <div class="flex items-center justify-end space-x-4 pt-4">
+                    <button type="button" id="cancel-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg transition duration-300">Cancelar</button>
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition duration-300">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="module" src="js/main.js" defer></script>
+</body>
+</html>

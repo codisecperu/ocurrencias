@@ -1,0 +1,6 @@
+[{
+  "origin": ["https://cecop-codisec.web.app"],
+  "method": ["GET", "POST", "HEAD"],
+  "responseHeader": ["Content-Type"],
+  "maxAgeSeconds": 3600
+}]
